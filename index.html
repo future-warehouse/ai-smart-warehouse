@@ -1,0 +1,686 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 智慧倉儲監控系統</title>
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+    --bg: #07111f;
+    --panel: #101f32;
+    --panel2: #142840;
+    --cyan: #36d9f5;
+    --blue: #428cff;
+    --green: #39dba0;
+    --red: #ff647c;
+    --text: #e7f2ff;
+    --muted: #8297ae;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", Arial, sans-serif;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 235px;
+    background: #0b192a;
+    border-right: 1px solid #20344c;
+    padding: 25px 16px;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 19px;
+    font-weight: bold;
+    color: var(--cyan);
+    line-height: 1.7;
+    margin-bottom: 35px;
+}
+
+.logo small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.menu-title {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 20px 10px 10px;
+    letter-spacing: 2px;
+}
+
+.nav {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 7px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #a9bbce;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.nav:hover, .nav.active {
+    color: var(--cyan);
+    background: #17334c;
+    border-left: 3px solid var(--cyan);
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #24374d;
+    padding-bottom: 20px;
+}
+
+.topbar h1 {
+    font-size: 23px;
+    margin: 0 0 7px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.online {
+    color: var(--green);
+    font-size: 13px;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+.page-title {
+    font-size: 20px;
+    margin: 27px 0 17px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.panel {
+    background: linear-gradient(145deg, #142941, #0e1c2e);
+    border: 1px solid #29445d;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 5px 20px #0003;
+    min-width: 0;
+}
+
+.metric-label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.metric {
+    font-size: 29px;
+    font-weight: bold;
+    margin-top: 13px;
+    color: var(--cyan);
+}
+
+.metric small {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.panel h3 {
+    font-size: 15px;
+    margin: 0 0 16px;
+}
+
+.two {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 16px;
+    margin-top: 17px;
+}
+
+.sensor-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid #263b52;
+    gap: 10px;
+}
+
+.sensor-value {
+    color: var(--cyan);
+    font-weight: bold;
+}
+
+.status {
+    color: var(--green);
+}
+
+.warning {
+    color: #ffbd55;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 13px 9px;
+    text-align: left;
+    border-bottom: 1px solid #293d52;
+}
+
+th {
+    color: var(--muted);
+    font-weight: normal;
+}
+
+td { color: #d8e7f7; }
+
+button.action {
+    padding: 7px 11px;
+    border: 1px solid #327caa;
+    border-radius: 6px;
+    background: #153650;
+    color: var(--cyan);
+    cursor: pointer;
+    margin: 2px;
+}
+
+button.action:hover {
+    background: #205577;
+}
+
+button.danger {
+    border-color: #a64c61;
+    color: #ff8294;
+    background: #39202e;
+}
+
+.racks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+}
+
+.rack {
+    background: #142b42;
+    border: 1px solid #31516d;
+    border-radius: 9px;
+    padding: 15px;
+}
+
+.rack strong {
+    display: block;
+    margin-bottom: 12px;
+}
+
+.slots {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+}
+
+.slot {
+    text-align: center;
+    padding: 12px 4px;
+    border-radius: 5px;
+    font-size: 12px;
+    background: #174d4b;
+    color: #71efc3;
+}
+
+.slot.empty {
+    background: #23354a;
+    color: #a1b1c4;
+}
+
+.alert {
+    padding: 14px;
+    border-left: 3px solid var(--cyan);
+    background: #14283b;
+    border-radius: 5px;
+    margin: 10px 0;
+    font-size: 13px;
+}
+
+.alert.red { border-color: var(--red); }
+.alert.yellow { border-color: #ffbd55; }
+
+input {
+    background: #091726;
+    color: white;
+    border: 1px solid #38546e;
+    border-radius: 6px;
+    padding: 10px;
+    width: 100%;
+    margin: 7px 0 13px;
+}
+
+.form {
+    max-width: 420px;
+}
+
+.primary {
+    background: #087caa;
+    color: white;
+    border: 0;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.note {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.footer {
+    color: #60768d;
+    text-align: center;
+    font-size: 11px;
+    padding: 35px 0 10px;
+}
+
+@media(max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .two { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 600px) {
+    .app { display: block; }
+    .sidebar {
+        width: 100%;
+        padding: 12px;
+        border-right: 0;
+        border-bottom: 1px solid #20344c;
+    }
+    .logo { margin: 0 0 10px; }
+    .menu-title { display: none; }
+    .nav {
+        display: inline-block;
+        width: auto;
+        padding: 9px;
+        margin: 2px;
+        font-size: 12px;
+    }
+    .main { padding: 18px 13px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .panel { padding: 14px; }
+    .metric { font-size: 23px; }
+    .racks { grid-template-columns: repeat(2, 1fr); }
+    table { font-size: 11px; }
+    th, td { padding: 10px 5px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+    <div class="logo">
+        ◈ SMART WAREHOUSE
+        <small>AI MANAGEMENT SYSTEM</small>
+    </div>
+
+    <div class="menu-title">MAIN MENU</div>
+    <button class="nav active" onclick="showPage('dashboard',this)">▦ 倉儲總覽</button>
+    <button class="nav" onclick="showPage('inventory',this)">▤ 庫存管理</button>
+    <button class="nav" onclick="showPage('sensors',this)">◉ 環境監控</button>
+    <button class="nav" onclick="showPage('storage',this)">▥ 儲位監控</button>
+    <button class="nav" onclick="showPage('analysis',this)">✧ 智慧分析</button>
+    <button class="nav" onclick="showPage('alerts',this)">⚑ 異常紀錄</button>
+
+    <div class="menu-title">SYSTEM</div>
+    <div class="note">系統版本：Prototype 2.0<br>資料模式：模擬資料</div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <h1>AI 智慧倉儲監控中心</h1>
+        <div class="subtitle">SMART WAREHOUSE MONITORING PLATFORM</div>
+    </div>
+    <div class="online">● 系統運作中</div>
+</header>
+
+<!-- 總覽 -->
+<section id="dashboard" class="page active">
+    <h2 class="page-title">倉儲總覽 / Dashboard</h2>
+
+    <div class="grid">
+        <div class="panel">
+            <div class="metric-label">總庫存數量</div>
+            <div class="metric" id="total">128 <small>件</small></div>
+        </div>
+        <div class="panel">
+            <div class="metric-label">儲位使用率</div>
+            <div class="metric" id="occupancy">75 <small>%</small></div>
+        </div>
+        <div class="panel">
+            <div class="metric-label">環境溫度</div>
+            <div class="metric" id="temp">0<small>°C</small></div>
+        </div>
+        <div class="panel">
+            <div class="metric-label">環境濕度</div>
+            <div class="metric" id="humidity">0 <small>%</small></div>
+        </div>
+    </div>
+
+    <div class="two">
+        <div class="panel">
+            <h3>環境感測資訊</h3>
+            <div class="sensor-row">
+                <span>溫度感測器</span><span class="sensor-value">0 °C</span>
+            </div>
+            <div class="sensor-row">
+                <span>濕度感測器</span><span class="sensor-value">0 %</span>
+            </div>
+            <div class="sensor-row">
+                <span>重量感測器</span><span class="sensor-value">0 kg</span>
+            </div>
+            <p class="note">目前為展示用模擬數據，尚未連接實體感測器。</p>
+        </div>
+
+        <div class="panel">
+            <h3>系統狀態</h3>
+            <div class="sensor-row">
+                <span>網頁系統</span><span class="status">● 正常</span>
+            </div>
+            <div class="sensor-row">
+                <span>感測器</span><span class="warning">● 尚未連接</span>
+            </div>
+            <div class="sensor-row">
+                <span>AI 辨識模組</span><span class="warning">● 開發中</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" style="margin-top:17px">
+        <h3>最新系統通知</h3>
+        <div id="latestAlert" class="alert">系統啟動完成，歡迎使用智慧倉儲平台。</div>
+    </div>
+</section>
+
+<!-- 庫存 -->
+<section id="inventory" class="page">
+    <h2 class="page-title">庫存管理 / Inventory</h2>
+
+    <div class="panel">
+        <h3>商品庫存清單</h3>
+        <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr>
+                    <th>商品編號</th>
+                    <th>商品名稱</th>
+                    <th>庫存數量</th>
+                    <th>儲位</th>
+                    <th>狀態</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="inventoryTable"></tbody>
+        </table>
+        </div>
+        <p class="note">使用增加與減少按鈕測試庫存異動。</p>
+    </div>
+</section>
+
+<!-- 感測器 -->
+<section id="sensors" class="page">
+    <h2 class="page-title">環境監控 / Sensors</h2>
+    <div class="grid">
+        <div class="panel">
+            <div class="metric-label">溫度</div>
+            <div class="metric" id="sensorTemp">26 °C</div>
+        </div>
+        <div class="panel">
+            <div class="metric-label">濕度</div>
+            <div class="metric" id="sensorHumidity">58 %</div>
+        </div>
+        <div class="panel">
+            <div class="metric-label">重量</div>
+            <div class="metric" id="sensorWeight">12.5 kg</div>
+        </div>
+        <div class="panel">
+            <div class="metric-label">連線狀態</div>
+            <div class="metric" style="font-size:19px;color:#ffbd55">未連接</div>
+        </div>
+    </div>
+
+    <div class="panel" style="margin-top:17px">
+        <h3>模擬感測器測試</h3>
+        <p class="note">按下按鈕產生一組測試數據，並觀察監控畫面變化。</p>
+        <button class="primary" onclick="simulateSensors()">產生模擬數據</button>
+    </div>
+</section>
+
+<!-- 儲位 -->
+<section id="storage" class="page">
+    <h2 class="page-title">儲位監控 / Storage</h2>
+    <div class="panel">
+        <h3>倉儲貨架配置圖</h3>
+        <p class="note">綠色代表有貨物，灰色代表空置。這是示意配置。</p>
+        <div class="racks" id="rackDisplay"></div>
+    </div>
+</section>
+
+<!-- 分析 -->
+<section id="analysis" class="page">
+    <h2 class="page-title">智慧分析 / AI Analysis</h2>
+
+    <div class="grid">
+        <div class="panel">
+            <div class="metric-label">庫存分析</div>
+            <div class="metric" style="font-size:19px">監測中</div>
+            <p class="note">依據商品庫存數量判斷是否低於設定值。</p>
+        </div>
+        <div class="panel">
+            <div class="metric-label">環境分析</div>
+            <div class="metric" style="font-size:19px">監測中</div>
+            <p class="note">預計整合溫度及濕度異常偵測。</p>
+        </div>
+        <div class="panel">
+            <div class="metric-label">影像辨識</div>
+            <div class="metric" style="font-size:19px">開發中</div>
+            <p class="note">未來可使用攝影機辨識貨物及標籤。</p>
+        </div>
+        <div class="panel">
+            <div class="metric-label">異常預測</div>
+            <div class="metric" style="font-size:19px">規劃中</div>
+            <p class="note">未來可分析歷史資料，協助預測異常。</p>
+        </div>
+    </div>
+
+    <div class="panel" style="margin-top:17px">
+        <h3>智慧倉儲發展方向</h3>
+        <div class="alert">① 感測器收集倉儲環境資料</div>
+        <div class="alert">② 系統整合庫存與儲位資訊</div>
+        <div class="alert">③ AI 影像辨識協助貨物管理</div>
+        <div class="alert">④ 分析資料並提供異常通知</div>
+        <p class="note">以上為預計開發功能，目前尚未實作 AI 模型。</p>
+    </div>
+</section>
+
+<!-- 通知 -->
+<section id="alerts" class="page">
+    <h2 class="page-title">異常紀錄 / Alerts</h2>
+    <div class="panel">
+        <h3>系統通知紀錄</h3>
+        <div id="alertList">
+            <div class="alert">系統啟動完成。</div>
+        </div>
+    </div>
+</section>
+
+<div class="footer">
+    AI SMART WAREHOUSE SYSTEM · PROTOTYPE 2.0
+</div>
+
+</main>
+</div>
+
+<script>
+const products = [
+    {id:"P001", name:"零件 A", qty:50, location:"A-01", min:10},
+    {id:"P002", name:"零件 B", qty:38, location:"A-02", min:10},
+    {id:"P003", name:"零件 C", qty:40, location:"B-01", min:10}
+];
+
+let temp = 0;
+let humidity = 0;
+let weight = 0;
+
+function showPage(id, button) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav").forEach(b => b.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    button.classList.add("active");
+}
+
+function renderInventory() {
+    const table = document.getElementById("inventoryTable");
+    table.innerHTML = "";
+
+    products.forEach((p, index) => {
+        const status = p.qty <= p.min
+            ? '<span style="color:#ff647c">庫存不足</span>'
+            : '<span style="color:#39dba0">正常</span>';
+
+        table.innerHTML += `
+        <tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.qty} 件</td>
+            <td>${p.location}</td>
+            <td>${status}</td>
+            <td>
+                <button class="action" onclick="changeStock(${index},1)">＋</button>
+                <button class="action danger" onclick="changeStock(${index},-1)">－</button>
+            </td>
+        </tr>`;
+    });
+
+    updateTotal();
+    renderRacks();
+}
+
+function changeStock(index, amount) {
+    if(products[index].qty + amount < 0) {
+        addAlert("庫存數量不可低於 0。", "red");
+        return;
+    }
+
+    products[index].qty += amount;
+    renderInventory();
+
+    if(products[index].qty <= products[index].min) {
+        addAlert(products[index].name + " 庫存不足，請注意補貨。", "red");
+    } else {
+        addAlert(products[index].name + " 庫存已更新。", "normal");
+    }
+}
+
+function updateTotal() {
+    const total = products.reduce((sum,p) => sum + p.qty, 0);
+    document.getElementById("total").innerHTML = total + " <small>件</small>";
+}
+
+function renderRacks() {
+    const rackDisplay = document.getElementById("rackDisplay");
+    const locations = ["A-01","A-02","B-01","B-02","C-01","C-02"];
+    const occupied = products.map(p => p.location);
+
+    rackDisplay.innerHTML = "";
+
+    ["A區貨架","B區貨架","C區貨架"].forEach((name, index) => {
+        const rack = document.createElement("div");
+        rack.className = "rack";
+        rack.innerHTML = `<strong>${name}</strong><div class="slots"></div>`;
+
+        const slots = rack.querySelector(".slots");
+
+        for(let i=0;i<2;i++) {
+            const loc = locations[index*2+i];
+            const full = occupied.includes(loc);
+            slots.innerHTML += `
+                <div class="slot ${full ? "" : "empty"}">
+                    ${loc}<br>${full ? "已使用" : "空置"}
+                </div>`;
+        }
+
+        rackDisplay.appendChild(rack);
+    });
+
+    const used = occupied.length;
+    document.getElementById("occupancy").innerHTML =
+        Math.round(used / locations.length * 100) + " <small>%</small>";
+}
+
+function simulateSensors() {
+    temp = (23 + Math.random()*8).toFixed(1);
+    humidity = Math.round(45 + Math.random()*30);
+    weight = (8 + Math.random()*12).toFixed(1);
+
+    document.getElementById("temp").innerHTML = temp + " <small>°C</small>";
+    document.getElementById("humidity").innerHTML = humidity + " <small>%</small>";
+    document.getElementById("sensorTemp").innerText = temp + " °C";
+    document.getElementById("sensorHumidity").innerText = humidity + " %";
+    document.getElementById("sensorWeight").innerText = weight + " kg";
+
+    addAlert("已產生一組模擬感測器數據。", "normal");
+
+    if(temp > 29 || humidity > 70) {
+        addAlert("環境數值超出展示設定範圍，請檢查。", "yellow");
+    }
+}
+
+function addAlert(message, type) {
+    const list = document.getElementById("alertList");
+    const item = document.createElement("div");
+    item.className = "alert " + (type === "red" ? "red" : type === "yellow" ? "yellow" : "");
+    item.textContent = new Date().toLocaleTimeString() + "｜" + message;
+    list.prepend(item);
+
+    document.getElementById("latestAlert").textContent = message;
+    document.getElementById("latestAlert").className =
+        "alert " + (type === "red" ? "red" : type === "yellow" ? "yellow" : "");
+}
+
+renderInventory();
+</script>
+</body>
+</html>
