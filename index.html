@@ -361,6 +361,7 @@ input {
     <button class="nav" onclick="showPage('storage',this)">▥ 儲位監控</button>
     <button class="nav" onclick="showPage('analysis',this)">✧ 智慧分析</button>
     <button class="nav" onclick="showPage('alerts',this)">⚑ 異常紀錄</button>
+    <button class="nav" onclick="showPage('devices',this)">⚙ 設備設定</button>
 
     <div class="menu-title">SYSTEM</div>
     <div class="note">系統版本：Prototype 2.0<br>資料模式：模擬資料</div>
@@ -546,6 +547,67 @@ input {
     </div>
 </section>
 
+<!-- 設備設定 -->
+<section id="devices" class="page">
+    <h2 class="page-title">設備設定 / Device Settings</h2>
+
+    <div class="panel">
+        <h3>溫度感測設備</h3>
+        <p class="note">設定目前倉儲使用的溫度檢測設備。</p>
+
+        <label>設備品牌</label>
+        <select id="temperatureBrand">
+            <option value="">請選擇品牌</option>
+            <option value="other">其他品牌</option>
+        </select>
+
+        <label>設備型號</label>
+        <input id="temperatureModel" type="text"
+               placeholder="請輸入設備型號">
+
+        <label>連線方式</label>
+        <select id="temperatureProtocol">
+            <option value="">請選擇連線方式</option>
+            <option value="Wi-Fi">Wi-Fi</option>
+            <option value="MQTT">MQTT</option>
+            <option value="HTTP">HTTP</option>
+            <option value="Modbus">Modbus</option>
+            <option value="other">其他</option>
+        </select>
+    </div>
+
+    <div class="panel">
+        <h3>重量感測設備</h3>
+        <p class="note">設定目前倉儲使用的重量檢測設備。</p>
+
+        <label>設備品牌</label>
+        <select id="weightBrand">
+            <option value="">請選擇品牌</option>
+            <option value="other">其他品牌</option>
+        </select>
+
+        <label>設備型號</label>
+        <input id="weightModel" type="text"
+               placeholder="請輸入設備型號">
+
+        <label>連線方式</label>
+        <select id="weightProtocol">
+            <option value="">請選擇連線方式</option>
+            <option value="Wi-Fi">Wi-Fi</option>
+            <option value="MQTT">MQTT</option>
+            <option value="HTTP">HTTP</option>
+            <option value="Modbus">Modbus</option>
+            <option value="other">其他</option>
+        </select>
+    </div>
+
+    <div class="panel">
+        <button onclick="saveDeviceSettings()">儲存設備設定</button>
+        <p id="deviceSaveStatus" class="note">
+            尚未儲存設備設定。
+        </p>
+    </div>
+</section>
 <div class="footer">
     AI SMART WAREHOUSE SYSTEM · PROTOTYPE 2.0
 </div>
@@ -564,6 +626,46 @@ let temp = 0;
 let humidity = 0;
 let weight = 0;
 
+// 儲存設備設定
+function saveDeviceSettings() {
+    const settings = {
+        temperature: {
+            brand: document.getElementById("temperatureBrand").value,
+            model: document.getElementById("temperatureModel").value,
+            protocol: document.getElementById("temperatureProtocol").value
+        },
+        weight: {
+            brand: document.getElementById("weightBrand").value,
+            model: document.getElementById("weightModel").value,
+            protocol: document.getElementById("weightProtocol").value
+        }
+    };
+
+    localStorage.setItem("warehouseDeviceSettings", JSON.stringify(settings));
+
+    document.getElementById("deviceSaveStatus").textContent =
+        "設備設定已儲存！目前僅保存設定，尚未連接實體設備。";
+}
+
+// 載入先前儲存的設備設定
+function loadDeviceSettings() {
+    const saved = localStorage.getItem("warehouseDeviceSettings");
+
+    if (!saved) return;
+
+    const settings = JSON.parse(saved);
+
+    document.getElementById("temperatureBrand").value = settings.temperature.brand;
+    document.getElementById("temperatureModel").value = settings.temperature.model;
+    document.getElementById("temperatureProtocol").value = settings.temperature.protocol;
+
+    document.getElementById("weightBrand").value = settings.weight.brand;
+    document.getElementById("weightModel").value = settings.weight.model;
+    document.getElementById("weightProtocol").value = settings.weight.protocol;
+
+    document.getElementById("deviceSaveStatus").textContent =
+        "已載入上次儲存的設備設定。";
+}
 function showPage(id, button) {
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".nav").forEach(b => b.classList.remove("active"));
@@ -681,6 +783,7 @@ function addAlert(message, type) {
 }
 
 renderInventory();
+loadDeviceSettings();
 </script>
 </body>
 </html>
